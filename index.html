@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>India Income Tax Calculator (FY 2023-24 / AY 2024-25)</title>
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #f8f9fa;
+            --border-color: #dee2e6;
+            --text-color: #333;
+            --bg-color: #fff;
+            --header-bg: #f1f3f5;
+            --success-color: #28a745;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--secondary-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 1.5rem;
+            background: var(--bg-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 2rem;
+        }
+
+        #tax-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        fieldset {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+        }
+
+        legend {
+            font-weight: 600;
+            color: var(--primary-color);
+            padding: 0 0.5rem;
+            margin-left: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+ 
+        .form-group input, .form-group select {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            width: 100%;
+            background-color: var(--bg-color); /* Ensures select background is consistent */
+        }
+ 
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px rgba(0, 86, 179, 0.25);
+        }
+
+        .calculate-btn-container {
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+
+        #calculate-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        #calculate-btn:hover {
+            background-color: #004494;
+        }
+
+        #results-container {
+            display: none; /* Hidden by default */
+        }
+
+        #results-container h2 {
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .results-table th, .results-table td {
+            border: 1px solid var(--border-color);
+            padding: 0.8rem;
+            text-align: right;
+        }
+
+        .results-table th {
+            background-color: var(--header-bg);
+            font-weight: 600;
+        }
+
+        .results-table td:first-child {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .total-tax-row td {
+            font-weight: bold;
+            color: var(--success-color);
+            font-size: 1.1rem;
+        }
+
+        .explanation {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background-color: #e9ecef;
+            border-left: 5px solid var(--primary-color);
+            border-radius: 5px;
+        }
+
+        .explanation h3 {
+            margin-bottom: 1rem;
+        }
+
+        .explanation ul {
+            padding-left: 20px;
+        }
+
+        @media (max-width: 768px) {
+            #tax-form {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                margin: 1rem;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>India Income Tax Calculator</h1>
+            <p>For Financial Year 2023-24 (Assessment Year 2024-25)</p>
+        </header>
+
+        <form id="tax-form">
+            <fieldset>
+                <legend>Income Details</legend>
+                <div class="form-group">
+                    <label for="age-group">Taxpayer Age Group (for Old Regime)</label>
+                    <select id="age-group">
+                        <option value="regular">Below 60 years (Regular)</option>
+                        <option value="senior">60 to 80 years (Senior Citizen)</option>
+                        <option value="super-senior">Above 80 years (Super Senior Citizen)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="salary">Income from Salary (after standard deduction of ₹50,000)</label>
+                    <input type="number" id="salary" placeholder="e.g., 800000" required>
+                </div>
+                <div class="form-group">
+                    <label for="house-property">Income from House Property</label>
+                    <input type="number" id="house-property" placeholder="e.g., -150000 (for loss)">
+                </div>
+                <div class="form-group">
+                    <label for="capital-gains">Income from Capital Gains</label>
+                    <input type="number" id="capital-gains" placeholder="e.g., 50000">
+                </div>
+                <div class="form-group">
+                    <label for="other-sources">Income from Other Sources</label>
+                    <input type="number" id="other-sources" placeholder="e.g., 25000">
+                </div>
+            </fieldset>
+
+            <fieldset>
+                <legend>Deductions (for Old Regime Only)</legend>
+                <div class="form-group">
+                    <label for="sec80c">Section 80C (PPF, ELSS, etc.)</label>
+                    <input type="number" id="sec80c" placeholder="Max ₹1,50,000">
+                </div>
+                <div class="form-group">
+                    <label for="sec80d">Section 80D (Health Insurance)</label>
+                    <input type="number" id="sec80d" placeholder="e.g., 25000">
+                </div>
+                <div class="form-group">
+                    <label for="sec80ccd">Section 80CCD(1B) (NPS)</label>
+                    <input type="number" id="sec80ccd" placeholder="Max ₹50,000">
+                </div>
+                <div class="form-group">
+                    <label for="sec24b">Section 24(b) (Home Loan Interest)</label>
+                    <input type="number" id="sec24b" placeholder="Max ₹2,00,000">
+                </div>
+            </fieldset>
+
+            <div class="calculate-btn-container">
+                <button type="button" id="calculate-btn">Calculate Tax</button>
+            </div>
+        </form>
+
+        <div id="results-container">
+            <h2>Tax Calculation Summary</h2>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Particulars</th>
+                        <th>Old Regime (₹)</th>
+                        <th>New Regime (₹)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Gross Total Income</td>
+                        <td id="gross-income-old">0</td>
+                        <td id="gross-income-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Total Deductions</td>
+                        <td id="deductions-old">0</td>
+                        <td id="deductions-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Taxable Income</td>
+                        <td id="taxable-income-old">0</td>
+                        <td id="taxable-income-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Income Tax</td>
+                        <td id="tax-old">0</td>
+                        <td id="tax-new">0</td>
+                    </tr>
+                     <tr>
+                        <td>Surcharge</td>
+                        <td id="surcharge-old">0</td>
+                        <td id="surcharge-new">0</td>
+                    </tr>
+                    <tr>
+                        <td>Health & Education Cess (4%)</td>
+                        <td id="cess-old">0</td>
+                        <td id="cess-new">0</td>
+                    </tr>
+                    <tr class="total-tax-row">
+                        <td>Total Tax Payable</td>
+                        <td id="total-tax-old">0</td>
+                        <td id="total-tax-new">0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="explanation">
+            <h3>Key Differences: Old vs. New Tax Regime</h3>
+            <ul>
+                <li><strong>Old Regime:</strong> Allows you to claim various deductions and exemptions (like HRA, LTA, and those under Chapter VI-A such as 80C, 80D, etc.). The basic exemption limit varies by age: ₹2.5 lakh for regular citizens, ₹3 lakh for senior citizens (60-80 years), and ₹5 lakh for super senior citizens (above 80).</li>
+                <li><strong>New Regime (Default):</strong> Offers lower tax rates but you must forgo most of the common deductions and exemptions. From FY 2023-24, it includes a standard deduction of ₹50,000 on salary and has become the default regime. Tax rebate under Sec 87A makes income up to ₹7,00,000 effectively tax-free.</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calculate-btn').addEventListener('click', () => {
+            // --- 1. Get Input Values ---
+            const getVal = id => parseFloat(document.getElementById(id).value) || 0;
+
+            const ageGroup = document.getElementById('age-group').value;
+            const salary = getVal('salary');
+            const houseProperty = getVal('house-property');
+            const capitalGains = getVal('capital-gains');
+            const otherSources = getVal('other-sources');
+
+            const sec80c = Math.min(getVal('sec80c'), 150000);
+            const sec80d = getVal('sec80d');
+            const sec80ccd = Math.min(getVal('sec80ccd'), 50000);
+            const sec24b = Math.min(getVal('sec24b'), 200000);
+
+            // --- 2. Calculate Gross and Taxable Incomes ---
+            const grossTotalIncome = salary + houseProperty + capitalGains + otherSources;
+
+            // Old Regime Calculations
+            const totalDeductionsOld = sec80c + sec80d + sec80ccd + sec24b;
+            const taxableIncomeOld = Math.max(0, grossTotalIncome - totalDeductionsOld);
+
+            // New Regime Calculations (Only standard deduction of 50k on salary is pre-accounted for in the input field)
+            const totalDeductionsNew = 0; // Most deductions are not allowed
+            const taxableIncomeNew = Math.max(0, grossTotalIncome);
+
+            // --- 3. Calculate Tax for Both Regimes ---
+            const taxResultOld = calculateTax(taxableIncomeOld, 'old', ageGroup);
+            const taxResultNew = calculateTax(taxableIncomeNew, 'new', null); // Age group doesn't affect new regime
+
+            // --- 4. Display Results ---
+            displayResults(grossTotalIncome, totalDeductionsOld, taxableIncomeOld, taxResultOld, 'old');
+            displayResults(grossTotalIncome, totalDeductionsNew, taxableIncomeNew, taxResultNew, 'new');
+            
+            document.getElementById('results-container').style.display = 'block';
+            document.getElementById('results-container').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        function calculateTax(income, regime, ageGroup) {
+            let tax = 0;
+            let rebate = 0;
+
+            if (regime === 'old') {
+                // Rebate under Sec 87A is applicable if total income is up to ₹5,00,000
+                if (income <= 500000) {
+                    rebate = 12500;
+                }
+
+                if (ageGroup === 'super-senior') { // Age > 80
+                    // No tax up to 5,00,000
+                    if (income > 500000) tax += (Math.min(income, 1000000) - 500000) * 0.20;
+                    if (income > 1000000) tax += (income - 1000000) * 0.30;
+                } else if (ageGroup === 'senior') { // Age 60-80
+                    // No tax up to 3,00,000
+                    if (income > 300000) tax += (Math.min(income, 500000) - 300000) * 0.05;
+                    if (income > 500000) tax += (Math.min(income, 1000000) - 500000) * 0.20;
+                    if (income > 1000000) tax += (income - 1000000) * 0.30;
+                } else { // Regular, Age < 60
+                    // No tax up to 2,50,000
+                    if (income > 250000) tax += (Math.min(income, 500000) - 250000) * 0.05;
+                    if (income > 500000) tax += (Math.min(income, 1000000) - 500000) * 0.20;
+                    if (income > 1000000) tax += (income - 1000000) * 0.30;
+                }
+            } else { // New Regime
+                if (income <= 700000) {
+                    rebate = 25000;
+                }
+                if (income > 300000) tax += (Math.min(income, 600000) - 300000) * 0.05;
+                if (income > 600000) tax += (Math.min(income, 900000) - 600000) * 0.10;
+                if (income > 900000) tax += (Math.min(income, 1200000) - 900000) * 0.15;
+                if (income > 1200000) tax += (Math.min(income, 1500000) - 1200000) * 0.20;
+                if (income > 1500000) tax += (income - 1500000) * 0.30;
+            }
+
+            tax = Math.max(0, tax - rebate);
+
+            // Surcharge Calculation
+            let surcharge = 0;
+            if (income > 5000000) {
+                if (income <= 10000000) surcharge = tax * 0.10;
+                else if (income <= 20000000) surcharge = tax * 0.15;
+                else if (income <= 50000000) surcharge = tax * 0.25;
+                else surcharge = tax * (regime === 'old' ? 0.37 : 0.25); // Max surcharge is 25% in New Regime
+            }
+
+            const taxPlusSurcharge = tax + surcharge;
+            const cess = taxPlusSurcharge * 0.04;
+            const totalTax = taxPlusSurcharge + cess;
+
+            return {
+                incomeTax: tax,
+                surcharge: surcharge,
+                cess: cess,
+                totalTax: totalTax
+            };
+        }
+
+        function displayResults(grossIncome, deductions, taxableIncome, taxResult, regime) {
+            const format = val => val.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            document.getElementById(`gross-income-${regime}`).textContent = format(grossIncome);
+            document.getElementById(`deductions-${regime}`).textContent = format(deductions);
+            document.getElementById(`taxable-income-${regime}`).textContent = format(taxableIncome);
+            document.getElementById(`tax-${regime}`).textContent = format(taxResult.incomeTax);
+            document.getElementById(`surcharge-${regime}`).textContent = format(taxResult.surcharge);
+            document.getElementById(`cess-${regime}`).textContent = format(taxResult.cess);
+            document.getElementById(`total-tax-${regime}`).textContent = format(taxResult.totalTax);
+        }
+    </script>
+
+</body>
+</html>
